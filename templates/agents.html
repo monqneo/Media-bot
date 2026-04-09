@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% set active = "agents" %}
+{% block title %}Agent Management — Agent Swarm Pro{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Agent Management</h1>
+
+<!-- Pipeline visualiser -->
+<div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-8">
+  <h2 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-5">Execution Pipeline</h2>
+  <div class="flex flex-wrap items-center gap-2">
+    {% set pipeline = [
+      ("🎯", settings.orchestrator.label, settings.orchestrator.username, "bg-purple-900/40 border-purple-700/50 text-purple-300"),
+      ("🔬", settings.research.label,     settings.research.username,     "bg-blue-900/40  border-blue-700/50  text-blue-300"),
+      ("✍️", settings.content.label,      settings.content.username,      "bg-green-900/40 border-green-700/50 text-green-300"),
+      ("⚡", settings.executor.label,     settings.executor.username,     "bg-yellow-900/40 border-yellow-700/50 text-yellow-300"),
+      ("📊", settings.analyst.label,      settings.analyst.username,      "bg-red-900/40   border-red-700/50   text-red-300"),
+    ] %}
+    {% for emoji, label, username, cls in pipeline %}
+    <div class="flex items-center gap-2">
+      <div class="border rounded-xl px-4 py-3 text-center {{ cls }}">
+        <div class="text-xl mb-1">{{ emoji }}</div>
+        <div class="font-semibold text-xs">{{ label }}</div>
+        <div class="font-mono text-xs opacity-70 mt-0.5">@{{ username }}</div>
+      </div>
+      {% if not loop.last %}
+      <span class="text-gray-600 text-lg font-bold">→</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Preset grid with activate buttons -->
+<h2 class="text-lg font-semibold mb-4">Swarm Presets</h2>
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8" id="preset-grid">
+  {% for p in presets %}
+  <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 space-y-3 hover:border-gray-700 transition">
+    <div>
+      <h3 class="font-semibold text-base">{{ p.name }}</h3>
+      <p class="text-gray-400 text-sm mt-1 leading-relaxed">{{ p.description }}</p>
+    </div>
+    <div class="flex flex-wrap gap-1">
+      {% for agent in (p.agents or []) %}
+      <span class="bg-gray-800 text-gray-400 text-xs px-2 py-0.5 rounded-full">{{ agent }}</span>
+      {% endfor %}
+    </div>
+    <button
+      onclick="openActivate('{{ p.name }}')"
+      class="w-full text-sm font-semibold py-2 bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/30 text-brand-400 rounded-xl transition">
+      ⚡ Activate
+    </button>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Activate modal -->
+<div id="modal-backdrop"
+     class="fixed inset-0 bg-black/70 z-40 hidden flex items-center justify-center"
+     onclick="closeActivate()">
+  <div class="bg-gray-900 border border-gray-700 rounded-2xl p-6 w-full max-w-md mx-4 space-y-4"
+       onclick="event.stopPropagation()">
+    <h2 class="text-lg font-bold">Activate Preset</h2>
+    <p class="text-gray-400 text-sm" id="modal-preset-name"></p>
+    <input type="text" id="modal-topic"
+           placeholder="Your topic or context…"
+           class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-500" />
+    <div id="modal-result" class="text-sm text-gray-400 hidden"></div>
+    <div class="flex gap-3">
+      <button onclick="closeActivate()"
+              class="flex-1 py-2.5 rounded-xl border border-gray-700 text-gray-400 hover:bg-gray-800 transition text-sm">
+        Cancel
+      </button>
+      <button onclick="doActivate()"
+              class="flex-1 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold transition text-sm">
+        🚀 Launch
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let _currentPreset = '';
+
+  function openActivate(name) {
+    _currentPreset = name;
+    document.getElementById('modal-preset-name').textContent = name;
+    document.getElementById('modal-topic').value = '';
+    document.getElementById('modal-result').classList.add('hidden');
+    document.getElementById('modal-backdrop').classList.remove('hidden');
+    document.getElementById('modal-backdrop').classList.add('flex');
+    document.getElementById('modal-topic').focus();
+  }
+
+  function closeActivate() {
+    document.getElementById('modal-backdrop').classList.add('hidden');
+    document.getElementById('modal-backdrop').classList.remove('flex');
+  }
+
+  async function doActivate() {
+    const topic = document.getElementById('modal-topic').value.trim();
+    if (!topic) { alert('Please enter a topic.'); return; }
+    const res = await fetch('/api/activate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ preset_name: _currentPreset, topic }),
+    });
+    const data = await res.json();
+    const el = document.getElementById('modal-result');
+    el.classList.remove('hidden');
+    if (res.ok) {
+      el.textContent = `✅ Dispatched! Task ID: ${data.task_id}`;
+      el.className = 'text-sm text-green-400';
+    } else {
+      el.textContent = `⚠️ Error: ${data.detail}`;
+      el.className = 'text-sm text-red-400';
+    }
+  }
+</script>
+{% endblock %}

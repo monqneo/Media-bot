@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% set active = "dashboard" %}
+{% block title %}Dashboard — Agent Swarm Pro{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Dashboard</h1>
+
+<!-- Stats row -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+  {% set stats = [
+    ("👤 Total Users",  total_users,  "text-gray-300"),
+    ("🌟 Pro Users",    pro_users,    "text-yellow-400"),
+    ("🤖 Active Agents", 5,           "text-brand-400"),
+    ("🔗 Hidden Group", "✅ Yes" if hidden_group else "⚠️ Not set", ""),
+  ] %}
+  {% for label, value, cls in stats %}
+  <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5">
+    <p class="text-xs text-gray-500 uppercase tracking-wider">{{ label }}</p>
+    <p class="text-3xl font-bold mt-1 {{ cls }}">{{ value }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Agent cards -->
+<h2 class="text-lg font-semibold mb-3">Agent Fleet</h2>
+<div class="grid sm:grid-cols-5 gap-3 mb-8">
+  {% set agents = [
+    ("🎯", settings.orchestrator.label, settings.orchestrator.username, "Orchestrator"),
+    ("🔬", settings.research.label,     settings.research.username,     "Pipeline #1"),
+    ("✍️", settings.content.label,      settings.content.username,      "Pipeline #2"),
+    ("⚡", settings.executor.label,     settings.executor.username,     "Pipeline #3"),
+    ("📊", settings.analyst.label,      settings.analyst.username,      "Pipeline #4"),
+  ] %}
+  {% for emoji, label, username, role in agents %}
+  <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 text-center space-y-1">
+    <div class="text-2xl">{{ emoji }}</div>
+    <div class="font-medium text-sm">{{ label }}</div>
+    <div class="text-brand-400 text-xs font-mono">@{{ username }}</div>
+    <div class="text-gray-600 text-xs">{{ role }}</div>
+    <span class="inline-block bg-green-900/50 text-green-400 text-xs px-2 py-0.5 rounded-full">Online</span>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Quick activate preset -->
+<div class="grid lg:grid-cols-2 gap-6">
+  <div>
+    <h2 class="text-lg font-semibold mb-3">Quick Swarm Activation</h2>
+    <form hx-post="/api/activate" hx-target="#activation-result" hx-swap="innerHTML"
+          class="bg-gray-900 border border-gray-800 rounded-2xl p-5 space-y-4">
+      <div>
+        <label class="text-xs text-gray-500 uppercase tracking-wider block mb-1">Preset</label>
+        <select name="preset_name"
+                class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500">
+          {% for p in presets %}
+          <option value="{{ p.name }}">{{ p.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="text-xs text-gray-500 uppercase tracking-wider block mb-1">Topic / Context</label>
+        <input type="text" name="topic" placeholder="e.g. Launch of my new SaaS product"
+               class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-500" />
+      </div>
+      <button type="submit"
+              class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-2.5 rounded-xl transition">
+        🚀 Activate Swarm
+      </button>
+      <div id="activation-result" class="text-sm text-gray-400"></div>
+    </form>
+  </div>
+
+  <!-- Recent logs preview -->
+  <div>
+    <h2 class="text-lg font-semibold mb-3">Recent Agent Messages
+      <a href="/logs" class="text-xs text-brand-400 ml-2 font-normal">View all →</a>
+    </h2>
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 space-y-2 font-mono text-xs max-h-72 overflow-y-auto">
+      {% if recent_logs %}
+        {% for log in recent_logs %}
+        <div class="flex gap-2 items-start">
+          <span class="text-gray-600 flex-shrink-0">
+            {{ log.created_at[:19].replace("T", " ") if log.created_at else "" }}
+          </span>
+          <span class="text-brand-400 flex-shrink-0">{{ log.from_bot }}</span>
+          <span class="text-gray-300 break-all">{{ log.message_text[:120] }}{% if log.message_text|length > 120 %}…{% endif %}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-gray-600 text-center py-4">No messages yet. Activate a swarm!</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

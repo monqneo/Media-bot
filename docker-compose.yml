@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  swarm:
+    build: .
+    container_name: telegram-agent-swarm
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - DASHBOARD_HOST=0.0.0.0
+      - DASHBOARD_PORT=8000
+    volumes:
+      # Mount for easy log access
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+# Optional: add a Redis service here if you switch to webhook mode
+# or need a persistent queue.

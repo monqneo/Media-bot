@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Telegram Agent Swarm Pro — AI Multi-Agent System{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="text-center py-20 space-y-6">
+  <span class="inline-block bg-brand-900 text-brand-400 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-widest">
+    Bot-to-Bot · Telegram Stars · Python
+  </span>
+  <h1 class="text-5xl sm:text-6xl font-extrabold leading-tight">
+    Multi-Agent AI Swarm<br/>
+    <span class="text-brand-400">Inside Telegram</span>
+  </h1>
+  <p class="text-gray-400 text-xl max-w-2xl mx-auto">
+    Deploy 4 specialised AI agents that collaborate in a hidden Telegram
+    supergroup to research, create, execute, and analyse — all triggered by
+    a single command.
+  </p>
+  <div class="flex justify-center gap-4 flex-wrap">
+    <a href="/dashboard"
+       class="px-6 py-3 bg-brand-500 hover:bg-brand-600 rounded-xl font-semibold text-white transition shadow-lg shadow-brand-900/50">
+      Open Dashboard →
+    </a>
+    <a href="/setup"
+       class="px-6 py-3 bg-gray-800 hover:bg-gray-700 rounded-xl font-semibold text-gray-200 transition border border-gray-700">
+      Setup Guide
+    </a>
+  </div>
+</section>
+
+<!-- Feature grid -->
+<section class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+  {% set cards = [
+    ("🔬", "Research Agent", "Digs deep into any topic and returns structured findings with key insights and keywords."),
+    ("✍️", "Content Agent",  "Transforms research into blog posts, social snippets, and email copy — ready to publish."),
+    ("⚡", "Executor Agent", "Schedules, posts, and triggers webhooks — makes things actually happen."),
+    ("📊", "Analyst Agent",  "Measures results, forecasts KPIs, and hands back a data-driven report."),
+  ] %}
+  {% for emoji, name, desc in cards %}
+  <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-3 hover:border-brand-500/50 transition">
+    <div class="text-3xl">{{ emoji }}</div>
+    <h3 class="font-bold text-lg">{{ name }}</h3>
+    <p class="text-gray-400 text-sm leading-relaxed">{{ desc }}</p>
+  </div>
+  {% endfor %}
+</section>
+
+<!-- How it works -->
+<section class="mt-20">
+  <h2 class="text-3xl font-bold text-center mb-10">How It Works</h2>
+  <div class="relative flex flex-col sm:flex-row items-start sm:items-center gap-0 sm:gap-0 justify-center">
+    {% set steps = [
+      ("1", "User sends /swarm", "You type a command in any Telegram chat."),
+      ("2", "Orchestrator dispatches", "The Orchestrator posts to the hidden group, @-mentioning the first agent."),
+      ("3", "Agents collaborate", "Each agent reads, processes, and hands off to the next via Bot-to-Bot messages."),
+      ("4", "Results delivered", "The Analyst sends a final summary back to the Orchestrator, which forwards it to you."),
+    ] %}
+    {% for num, title, desc in steps %}
+    <div class="flex flex-col items-center text-center max-w-[180px] relative">
+      <div class="w-10 h-10 rounded-full bg-brand-500 flex items-center justify-center font-bold text-white text-sm shadow-lg shadow-brand-900/50 z-10">
+        {{ num }}
+      </div>
+      <h4 class="font-semibold mt-3 text-sm">{{ title }}</h4>
+      <p class="text-gray-500 text-xs mt-1 leading-relaxed">{{ desc }}</p>
+    </div>
+    {% if not loop.last %}
+    <div class="hidden sm:block h-px w-12 bg-gray-700 flex-shrink-0 mt-[-2.5rem]"></div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Monetisation callout -->
+<section class="mt-20 bg-gradient-to-br from-gray-900 to-gray-800 border border-gray-700 rounded-2xl p-10 text-center space-y-4">
+  <div class="text-4xl">🌟</div>
+  <h2 class="text-2xl font-bold">Unlock the Full Swarm</h2>
+  <p class="text-gray-400 max-w-lg mx-auto">
+    One-time payment of <strong class="text-yellow-400">120 Telegram Stars</strong> unlocks all
+    4 agents, 5 presets, and unlimited swarm runs for 30 days.
+  </p>
+  <p class="text-gray-500 text-sm">Send <code class="bg-gray-800 px-2 py-0.5 rounded">/pro</code> to the Orchestrator bot to pay.</p>
+</section>
+
+<!-- Presets -->
+<section class="mt-20">
+  <h2 class="text-3xl font-bold text-center mb-8">Ready-Made Presets</h2>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% set presets = [
+      ("🚀", "Marketing Swarm",       "Research trends → create campaigns → schedule → analyse ROI."),
+      ("💬", "Customer Support Swarm","Auto-triage → research → draft response → escalate → resolve."),
+      ("💼", "Sales Swarm",           "Lead research → personalised pitch → follow-up → conversion report."),
+      ("🧠", "Personal Assistant",    "Research → summarise → execute tasks → report back."),
+      ("🏭", "Content Factory",       "Topic → blog + social + email → schedule → engagement analytics."),
+    ] %}
+    {% for emoji, name, desc in presets %}
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 space-y-2 hover:border-brand-500/30 transition">
+      <span class="text-2xl">{{ emoji }}</span>
+      <h3 class="font-semibold">{{ name }}</h3>
+      <p class="text-gray-400 text-sm">{{ desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

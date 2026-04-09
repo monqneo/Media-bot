@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% set active = "setup" %}
+{% block title %}Setup Guide — Agent Swarm Pro{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-2">Setup Guide</h1>
+<p class="text-gray-400 mb-8">Complete step-by-step instructions to get your swarm running.</p>
+
+{% macro step(num, title, badge="") %}
+<div class="flex gap-5 items-start">
+  <div class="flex-shrink-0 w-9 h-9 rounded-full bg-brand-500 flex items-center justify-center font-bold text-white text-sm shadow-lg">
+    {{ num }}
+  </div>
+  <div class="flex-1 pb-8 border-b border-gray-800">
+    <div class="flex items-center gap-2 mb-2">
+      <h3 class="font-semibold text-base">{{ title }}</h3>
+      {% if badge %}<span class="text-xs bg-yellow-900/50 text-yellow-400 px-2 py-0.5 rounded-full">{{ badge }}</span>{% endif %}
+    </div>
+    {{ caller() }}
+  </div>
+</div>
+{% endmacro %}
+
+<div class="max-w-2xl space-y-0">
+
+  <!-- Step 1 -->
+  <div class="flex gap-5 items-start">
+    <div class="flex-shrink-0 w-9 h-9 rounded-full bg-brand-500 flex items-center justify-center font-bold text-white text-sm">1</div>
+    <div class="flex-1 pb-8 border-b border-gray-800">
+      <h3 class="font-semibold mb-2">Create 5 Bots via @BotFather</h3>
+      <p class="text-gray-400 text-sm mb-3">Open Telegram → search <strong>@BotFather</strong> → send <code class="bg-gray-800 px-1.5 py-0.5 rounded">/newbot</code> five times.</p>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 font-mono text-xs space-y-1 text-gray-300">
+        <div>1. <span class="text-brand-400">OrchestratorBot</span>   → copy token → ORCHESTRATOR_BOT_TOKEN</div>
+        <div>2. <span class="text-blue-400">ResearchAgentBot</span>   → copy token → RESEARCH_AGENT_TOKEN</div>
+        <div>3. <span class="text-green-400">ContentAgentBot</span>   → copy token → CONTENT_AGENT_TOKEN</div>
+        <div>4. <span class="text-yellow-400">ExecutorAgentBot</span> → copy token → EXECUTOR_AGENT_TOKEN</div>
+        <div>5. <span class="text-red-400">AnalystAgentBot</span>    → copy token → ANALYST_AGENT_TOKEN</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="flex gap-5 items-start">
+    <div class="flex-shrink-0 w-9 h-9 rounded-full bg-brand-500 flex items-center justify-center font-bold text-white text-sm">2</div>
+    <div class="flex-1 pb-8 border-b border-gray-800">
+      <h3 class="font-semibold mb-2">Enable Bot-to-Bot Communication <span class="text-xs bg-yellow-900/50 text-yellow-400 px-2 py-0.5 rounded-full ml-1">New — April 2026</span></h3>
+      <p class="text-gray-400 text-sm mb-3">
+        Without this, Telegram silently drops messages between bots.<br/>
+        Do this for <strong>all 5 bots</strong>:
+      </p>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 text-sm space-y-2 text-gray-300">
+        <div class="flex gap-2"><span class="text-gray-600">①</span> Send <code class="bg-gray-800 px-1.5 py-0.5 rounded">/mybots</code> to @BotFather</div>
+        <div class="flex gap-2"><span class="text-gray-600">②</span> Select the bot</div>
+        <div class="flex gap-2"><span class="text-gray-600">③</span> Bot Settings → <strong>Bot-to-Bot Communication</strong></div>
+        <div class="flex gap-2"><span class="text-gray-600">④</span> Toggle to <span class="text-green-400 font-semibold">Enabled</span></div>
+        <div class="flex gap-2"><span class="text-gray-600">⑤</span> Repeat for each of the 5 bots</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="flex gap-5 items-start">
+    <div class="flex-shrink-0 w-9 h-9 rounded-full bg-brand-500 flex items-center justify-center font-bold text-white text-sm">3</div>
+    <div class="flex-1 pb-8 border-b border-gray-800">
+      <h3 class="font-semibold mb-2">Create the Hidden Supergroup</h3>
+      <div class="text-gray-400 text-sm space-y-2">
+        <p>Create a <strong>private supergroup</strong> in Telegram (not a channel).</p>
+        <p>Add all 5 bots as <strong>administrators</strong> with at minimum:</p>
+        <ul class="list-disc list-inside ml-2 space-y-1 text-gray-400">
+          <li>Post Messages</li>
+          <li>Read Messages</li>
+        </ul>
+        <p>Keep this group hidden from regular users — it's for bot-to-bot communication only.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 4 -->
+  <div class="flex gap-5 items-start">
+    <div class="flex-shrink-0 w-9 h-9 rounded-full bg-brand-500 flex items-center justify-center font-bold text-white text-sm">4</div>
+    <div class="flex-1 pb-8 border-b border-gray-800">
+      <h3 class="font-semibold mb-2">Register the Group</h3>
+      <p class="text-gray-400 text-sm mb-3">
+        Send this command <strong>inside the hidden supergroup</strong>:
+      </p>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-3 font-mono text-sm text-brand-400">
+        /setup_group
+      </div>
+      <p class="text-gray-500 text-xs mt-2">
+        This saves the chat ID to Supabase so all agents know where to post.
+      </p>
+    </div>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="flex gap-5 items-start">
+    <div class="flex-shrink-0 w-9 h-9 rounded-full bg-brand-500 flex items-center justify-center font-bold text-white text-sm">5</div>
+    <div class="flex-1 pb-8 border-b border-gray-800">
+      <h3 class="font-semibold mb-2">Configure .env</h3>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-4 font-mono text-xs text-gray-300 overflow-x-auto">
+        <pre>cp .env.example .env
+# Fill in all 5 bot tokens + usernames
+# Add your Supabase URL and service key</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 6 -->
+  <div class="flex gap-5 items-start">
+    <div class="flex-shrink-0 w-9 h-9 rounded-full bg-brand-500 flex items-center justify-center font-bold text-white text-sm">6</div>
+    <div class="flex-1 pb-8 border-b border-gray-800">
+      <h3 class="font-semibold mb-2">Run the Project</h3>
+      <div class="space-y-3">
+        <div>
+          <p class="text-gray-500 text-xs uppercase tracking-wider mb-1">Local</p>
+          <div class="bg-gray-900 border border-gray-800 rounded-xl p-3 font-mono text-xs text-gray-300">
+            <pre>pip install -r requirements.txt
+python main.py</pre>
+          </div>
+        </div>
+        <div>
+          <p class="text-gray-500 text-xs uppercase tracking-wider mb-1">Docker</p>
+          <div class="bg-gray-900 border border-gray-800 rounded-xl p-3 font-mono text-xs text-gray-300">
+            <pre>docker-compose up --build -d</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 7 -->
+  <div class="flex gap-5 items-start">
+    <div class="flex-shrink-0 w-9 h-9 rounded-full bg-green-600 flex items-center justify-center font-bold text-white text-sm">✓</div>
+    <div class="flex-1 pb-4">
+      <h3 class="font-semibold mb-2 text-green-400">Test the Swarm</h3>
+      <p class="text-gray-400 text-sm mb-2">
+        Open a chat with your <strong>@OrchestratorBot</strong> and send:
+      </p>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-3 font-mono text-sm text-brand-400">
+        /swarm Write a marketing campaign for my new SaaS
+      </div>
+      <p class="text-gray-500 text-xs mt-2">
+        Watch the live logs at <strong>http://localhost:8000/logs</strong>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Supabase Schema -->
+<div class="mt-12">
+  <h2 class="text-lg font-semibold mb-4">Supabase Schema (SQL)</h2>
+  <p class="text-gray-400 text-sm mb-3">Run this in your Supabase SQL editor (Dashboard → SQL Editor → New query):</p>
+  <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 font-mono text-xs text-gray-300 overflow-x-auto">
+    <pre>
+-- users
+create table if not exists users (
+  id                   bigserial primary key,
+  telegram_id          bigint unique not null,
+  username             text,
+  first_name           text,
+  subscription_status  text not null default 'free',
+  subscription_expires timestamptz,
+  created_at           timestamptz not null default now()
+);
+
+-- agent_conversations
+create table if not exists agent_conversations (
+  id           bigserial primary key,
+  message_id   bigint,
+  from_bot     text not null,
+  to_bot       text,
+  message_text text not null,
+  chat_id      bigint,
+  task_id      text,
+  created_at   timestamptz not null default now()
+);
+
+-- swarm_presets
+create table if not exists swarm_presets (
+  id               bigserial primary key,
+  name             text unique not null,
+  description      text,
+  agents           text[],
+  prompt_template  text,
+  created_at       timestamptz not null default now()
+);
+
+-- hidden_group
+create table if not exists hidden_group (
+  id          bigserial primary key,
+  chat_id     bigint not null,
+  chat_title  text,
+  created_at  timestamptz not null default now()
+);
+    </pre>
+  </div>
+</div>
+{% endblock %}

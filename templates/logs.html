@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% set active = "logs" %}
+{% block title %}Live Logs — Agent Swarm Pro{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Live Agent Logs</h1>
+  <span id="sse-indicator"
+        class="flex items-center gap-2 text-xs text-gray-500 bg-gray-900 border border-gray-800 px-3 py-1.5 rounded-full">
+    <span class="w-2 h-2 rounded-full bg-gray-600 inline-block" id="sse-dot"></span>
+    Connecting…
+  </span>
+</div>
+
+<!-- Historic messages (server-rendered) -->
+<div class="bg-gray-900 border border-gray-800 rounded-2xl p-4 font-mono text-xs space-y-1.5 max-h-[600px] overflow-y-auto" id="log-container">
+  {% if logs %}
+    {% for log in logs %}
+    <div class="flex gap-2 items-start log-line">
+      <span class="text-gray-600 flex-shrink-0 w-36">
+        {{ log.created_at[:19].replace("T", " ") if log.created_at else "—" }}
+      </span>
+      <span class="text-brand-400 flex-shrink-0 min-w-[160px]">{{ log.from_bot }}</span>
+      {% if log.to_bot %}
+      <span class="text-yellow-600 flex-shrink-0">→ {{ log.to_bot }}</span>
+      {% endif %}
+      <span class="text-gray-300 break-all leading-relaxed">{{ log.message_text }}</span>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-gray-600 text-center py-8">No messages yet. Activate a swarm to see live logs here.</p>
+  {% endif %}
+</div>
+
+<!-- SSE real-time overlay -->
+<div class="mt-4 bg-gray-950 border border-gray-800 rounded-2xl p-4 font-mono text-xs space-y-1 max-h-64 overflow-y-auto" id="sse-container">
+  <p class="text-gray-700">— real-time stream —</p>
+</div>
+
+<script>
+  const dot  = document.getElementById('sse-dot');
+  const ind  = document.getElementById('sse-indicator');
+  const cont = document.getElementById('sse-container');
+  const logC = document.getElementById('log-container');
+
+  const MAX_LINES = 200;
+
+  function appendLine(container, html) {
+    container.insertAdjacentHTML('beforeend', html);
+    // Prune old lines
+    while (container.children.length > MAX_LINES) {
+      container.removeChild(container.firstChild);
+    }
+    container.scrollTop = container.scrollHeight;
+  }
+
+  const es = new EventSource('/stream/logs');
+
+  es.onopen = () => {
+    dot.classList.replace('bg-gray-600', 'bg-green-500');
+    dot.classList.add('animate-pulse');
+    ind.querySelector('span:last-child').textContent = 'Live';
+  };
+
+  es.onerror = () => {
+    dot.classList.replace('bg-green-500', 'bg-red-500');
+    ind.querySelector('span:last-child').textContent = 'Disconnected';
+  };
+
+  es.onmessage = (e) => {
+    if (e.data === 'connected') return;
+    try {
+      const obj = JSON.parse(e.data);
+      const msg = obj.message || e.data;
+      const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
+      appendLine(cont,
+        `<div class="flex gap-2 text-gray-400">
+           <span class="text-gray-600 flex-shrink-0 w-36">${now}</span>
+           <span class="break-all">${escapeHtml(msg)}</span>
+         </div>`
+      );
+    } catch { /* non-JSON keep-alive */ }
+  };
+
+  function escapeHtml(t) {
+    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+{% endblock %}
